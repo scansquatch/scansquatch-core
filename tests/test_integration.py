@@ -21,8 +21,8 @@ def test_full_flow_threat_found():
     # Create DynamoDB Table
     table = dynamodb.create_table(
         TableName='malware-hashes',
-        KeySchema=[{'AttributeName': 'hash', 'KeyType': 'HASH'}],
-        AttributeDefinitions=[{'AttributeName': 'hash', 'AttributeType': 'S'}],
+        KeySchema=[{'AttributeName': 'sha256_hash', 'KeyType': 'HASH'}],
+        AttributeDefinitions=[{'AttributeName': 'sha256_hash', 'AttributeType': 'S'}],
         ProvisionedThroughput={'ReadCapacityUnits': 5, 'WriteCapacityUnits': 5}
     )
 
@@ -30,7 +30,7 @@ def test_full_flow_threat_found():
     malware_content = b'malware_content'
     import hashlib
     malware_hash = hashlib.sha256(malware_content).hexdigest()
-    table.put_item(Item={'hash': malware_hash, 'info': 'Test Virus'})
+    table.put_item(Item={'sha256_hash': malware_hash, 'info': 'Test Virus'})
 
     # Upload object to S3
     key = 'suspicious_file.txt'
@@ -64,8 +64,8 @@ def test_full_flow_no_threat():
     s3.create_bucket(Bucket=bucket_name)
     table = dynamodb.create_table(
         TableName='malware-hashes',
-        KeySchema=[{'AttributeName': 'hash', 'KeyType': 'HASH'}],
-        AttributeDefinitions=[{'AttributeName': 'hash', 'AttributeType': 'S'}],
+        KeySchema=[{'AttributeName': 'sha256_hash', 'KeyType': 'HASH'}],
+        AttributeDefinitions=[{'AttributeName': 'sha256_hash', 'AttributeType': 'S'}],
         ProvisionedThroughput={'ReadCapacityUnits': 5, 'WriteCapacityUnits': 5}
     )
 

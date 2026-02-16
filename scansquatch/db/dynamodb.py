@@ -20,6 +20,5 @@ class DynamoDBMalwareDB(MalwareDB):
                 return response['Item']
             return None
         except Exception as e:
-            # In a real app, log this error
             print(f"Error checking hash in DynamoDB: {e}")
             return None

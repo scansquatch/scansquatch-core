@@ -34,7 +34,7 @@ def add_hash(hash, info, table, region):
     dynamodb = boto3.resource('dynamodb', region_name=region)
     table_resource = dynamodb.Table(table)
     try:
-        table_resource.put_item(Item={'hash': hash, 'info': info})
+        table_resource.put_item(Item={'sha256_hash': hash, 'info': info})
         click.echo(f"Added hash {hash} to {table}")
     except Exception as e:
         click.echo(f"Error adding hash: {e}")
@@ -50,8 +50,8 @@ def init_db(table, region):
     try:
         table = dynamodb.create_table(
             TableName=table,
-            KeySchema=[{'AttributeName': 'hash', 'KeyType': 'HASH'}],
-            AttributeDefinitions=[{'AttributeName': 'hash', 'AttributeType': 'S'}],
+            KeySchema=[{'AttributeName': 'sha256_hash', 'KeyType': 'HASH'}],
+            AttributeDefinitions=[{'AttributeName': 'sha256_hash', 'AttributeType': 'S'}],
             ProvisionedThroughput={'ReadCapacityUnits': 5, 'WriteCapacityUnits': 5}
         )
         table.wait_until_exists()
