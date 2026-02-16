@@ -1,0 +1,5 @@
+[diff]
+    target = "scansquatch/cli.py"
+
+[diff.params]
+    live_test = true
