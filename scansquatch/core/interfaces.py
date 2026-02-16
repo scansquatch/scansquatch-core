@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import Dict, Any, Optional
 
+
 class CloudStorageProvider(ABC):
     @abstractmethod
     def get_object_metadata(self, storage_path: str) -> Dict[str, Any]:
@@ -22,13 +23,16 @@ class CloudStorageProvider(ABC):
         Apply tags to an object.
         """
         pass
-    
+
     @abstractmethod
-    def update_object_metadata(self, storage_path: str, metadata: Dict[str, str]) -> None:
+    def update_object_metadata(
+        self, storage_path: str, metadata: Dict[str, str]
+    ) -> None:
         """
         Update metadata of an object.
         """
         pass
+
 
 class MalwareDB(ABC):
     @abstractmethod

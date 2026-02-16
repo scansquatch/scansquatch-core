@@ -1,10 +1,13 @@
-.PHONY: install test clean build-lambda
+.PHONY: install test clean build-lambda format
 
 # Default target
 all: install test build-lambda
 
 install:
 	uv sync
+
+format:
+	uv run black scansquatch tests
 
 test:
 	PYTHONPATH=. uv run pytest tests/test_integration.py

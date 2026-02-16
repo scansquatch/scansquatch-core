@@ -5,84 +5,87 @@ import pytest
 from moto import mock_aws
 from scansquatch.services.aws_service import process_aws_s3_object
 
+
 @mock_aws
 def test_full_flow_threat_found():
     # Setup
-    os.environ['AWS_DEFAULT_REGION'] = 'us-east-1'
-    os.environ['MALWARE_TABLE_NAME'] = 'malware-hashes'
-    
-    s3 = boto3.client('s3', region_name='us-east-1')
-    dynamodb = boto3.resource('dynamodb', region_name='us-east-1')
+    os.environ["AWS_DEFAULT_REGION"] = "us-east-1"
+    os.environ["MALWARE_TABLE_NAME"] = "malware-hashes"
+
+    s3 = boto3.client("s3", region_name="us-east-1")
+    dynamodb = boto3.resource("dynamodb", region_name="us-east-1")
 
     # Create Bucket
-    bucket_name = 'test-bucket'
+    bucket_name = "test-bucket"
     s3.create_bucket(Bucket=bucket_name)
 
     # Create DynamoDB Table
     table = dynamodb.create_table(
-        TableName='malware-hashes',
-        KeySchema=[{'AttributeName': 'sha256_hash', 'KeyType': 'HASH'}],
-        AttributeDefinitions=[{'AttributeName': 'sha256_hash', 'AttributeType': 'S'}],
-        ProvisionedThroughput={'ReadCapacityUnits': 5, 'WriteCapacityUnits': 5}
+        TableName="malware-hashes",
+        KeySchema=[{"AttributeName": "sha256_hash", "KeyType": "HASH"}],
+        AttributeDefinitions=[{"AttributeName": "sha256_hash", "AttributeType": "S"}],
+        ProvisionedThroughput={"ReadCapacityUnits": 5, "WriteCapacityUnits": 5},
     )
 
     # Add a known malware hash
-    malware_content = b'malware_content'
+    malware_content = b"malware_content"
     import hashlib
+
     malware_hash = hashlib.sha256(malware_content).hexdigest()
-    table.put_item(Item={'sha256_hash': malware_hash, 'info': 'Test Virus'})
+    table.put_item(Item={"sha256_hash": malware_hash, "info": "Test Virus"})
 
     # Upload object to S3
-    key = 'suspicious_file.txt'
+    key = "suspicious_file.txt"
     s3.put_object(Bucket=bucket_name, Key=key, Body=malware_content)
 
     # ACTION: Run scan
     result = process_aws_s3_object(bucket_name, key)
 
     # ASSERT
-    assert result['status'] == 'THREATS_FOUND'
-    assert result['hash'] == malware_hash
+    assert result["status"] == "THREATS_FOUND"
+    assert result["hash"] == malware_hash
 
     # Check Tags
     tags = s3.get_object_tagging(Bucket=bucket_name, Key=key)
-    tag_dict = {t['Key']: t['Value'] for t in tags['TagSet']}
-    
-    assert tag_dict.get('GuardDutyMalwareScanStatus') == 'THREATS_FOUND'
+    tag_dict = {t["Key"]: t["Value"] for t in tags["TagSet"]}
+
+    assert tag_dict.get("GuardDutyMalwareScanStatus") == "THREATS_FOUND"
     print("Test passed: Threat correctly identified and tagged.")
+
 
 @mock_aws
 def test_full_flow_no_threat():
     # Setup
-    os.environ['AWS_DEFAULT_REGION'] = 'us-east-1'
-    os.environ['MALWARE_TABLE_NAME'] = 'malware-hashes'
-    
-    s3 = boto3.client('s3', region_name='us-east-1')
-    dynamodb = boto3.resource('dynamodb', region_name='us-east-1')
+    os.environ["AWS_DEFAULT_REGION"] = "us-east-1"
+    os.environ["MALWARE_TABLE_NAME"] = "malware-hashes"
+
+    s3 = boto3.client("s3", region_name="us-east-1")
+    dynamodb = boto3.resource("dynamodb", region_name="us-east-1")
 
     # Create Bucket & Table
-    bucket_name = 'test-bucket-safe'
+    bucket_name = "test-bucket-safe"
     s3.create_bucket(Bucket=bucket_name)
     table = dynamodb.create_table(
-        TableName='malware-hashes',
-        KeySchema=[{'AttributeName': 'sha256_hash', 'KeyType': 'HASH'}],
-        AttributeDefinitions=[{'AttributeName': 'sha256_hash', 'AttributeType': 'S'}],
-        ProvisionedThroughput={'ReadCapacityUnits': 5, 'WriteCapacityUnits': 5}
+        TableName="malware-hashes",
+        KeySchema=[{"AttributeName": "sha256_hash", "KeyType": "HASH"}],
+        AttributeDefinitions=[{"AttributeName": "sha256_hash", "AttributeType": "S"}],
+        ProvisionedThroughput={"ReadCapacityUnits": 5, "WriteCapacityUnits": 5},
     )
 
     # Upload safe content
-    safe_content = b'safe_content'
-    key = 'safe_file.txt'
+    safe_content = b"safe_content"
+    key = "safe_file.txt"
     s3.put_object(Bucket=bucket_name, Key=key, Body=safe_content)
 
     # ACTION: Run scan
     result = process_aws_s3_object(bucket_name, key)
 
     # ASSERT
-    assert result['status'] == 'NO_THREATS_FOUND'
+    assert result["status"] == "NO_THREATS_FOUND"
 
     # Check Tags
     tags = s3.get_object_tagging(Bucket=bucket_name, Key=key)
-    tag_dict = {t['Key']: t['Value'] for t in tags['TagSet']}
-    
-    assert tag_dict.get('GuardDutyMalwareScanStatus') == 'NO_THREATS_FOUND'
+    tag_dict = {t["Key"]: t["Value"] for t in tags["TagSet"]}
+
+    assert tag_dict.get("GuardDutyMalwareScanStatus") == "NO_THREATS_FOUND"
     print("Test passed: Safe file correctly handled.")
