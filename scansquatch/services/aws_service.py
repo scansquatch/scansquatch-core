@@ -8,7 +8,7 @@ from scansquatch.db.dynamodb import DynamoDBMalwareDB
 
 
 def process_aws_s3_object(
-    bucket_name: str, object_key: str, region: str = "us-east-1"
+    bucket_name: str, object_key: str, malware_table_name: str, region: str = "us-east-1"
 ) -> Dict[str, Any]:
     """
     Core function to process scanning of an AWS S3 object.
@@ -19,8 +19,6 @@ def process_aws_s3_object(
         return {"status": "FAILED", "message": "Missing bucket or object key"}
 
     try:
-        malware_table_name = os.environ.get("MALWARE_TABLE_NAME", "malware-hashes")
-
         storage_provider = S3StorageProvider(bucket_name, region_name=region)
         db_provider = DynamoDBMalwareDB(malware_table_name, region_name=region)
 
