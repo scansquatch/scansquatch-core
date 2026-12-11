@@ -8,7 +8,10 @@ from scansquatch.db.dynamodb import DynamoDBMalwareDB
 
 
 def process_aws_s3_object(
-    bucket_name: str, object_key: str, malware_table_name: str, region: str = "us-east-1"
+    bucket_name: str,
+    object_key: str,
+    malware_table_name: str,
+    region: str = "us-east-1",
 ) -> Dict[str, Any]:
     """
     Core function to process scanning of an AWS S3 object.

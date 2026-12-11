@@ -19,9 +19,8 @@ def scan(bucket, key, region, table):
     """
     Manually scan a file in S3.
     """
-    os.environ["MALWARE_TABLE_NAME"] = table
     # This assumes appropriate AWS credentials are set in environment
-    result = process_aws_s3_object(bucket, key, region)
+    result = process_aws_s3_object(bucket, key, table, region)
     print(f"Result: {result}")
 
 
@@ -98,9 +97,8 @@ def live_test(file, bucket, table, region):
         return
 
     # 3. Trigger Scan
-    os.environ["MALWARE_TABLE_NAME"] = table
     click.echo("Triggering scan...")
-    result = process_aws_s3_object(bucket, file_name, region)
+    result = process_aws_s3_object(bucket, file_name, table, region)
     click.echo(f"Scan Result: {result}")
 
 

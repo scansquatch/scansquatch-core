@@ -1,7 +1,7 @@
 [project]
 name = "scansquatch"
 version = "0.1.0"
-description = "Add your description here"
+description = "Malware scanner for files in cloud object storage"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
